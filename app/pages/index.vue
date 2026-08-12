@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { groupEventsByDate } from '../utils/groupEventsByDate';
-import type { Event } from '../../server/scrapers/types';
-
-interface EventsPayload {
-  scrapedAt: string | null;
-  events: Event[];
-}
+import type { EventsPayload, Event } from '../../server/scrapers/types';
 
 const { data } = await useFetch<EventsPayload>('/api/events');
 
@@ -21,9 +16,10 @@ function formatGroupDate(iso: string): string {
   });
 }
 
-function venueLabel(venue: Event['venue']): string {
-  return venue === 'regency-live' ? 'Regency Live' : 'The Pageant';
-}
+const VENUE_LABELS: Record<Event['venue'], string> = {
+  'regency-live': 'Regency Live',
+  pageant: 'The Pageant',
+};
 </script>
 
 <template>
@@ -37,7 +33,7 @@ function venueLabel(venue: Event['venue']): string {
       <h2>{{ formatGroupDate(group.date) }}</h2>
       <ul>
         <li v-for="event in group.events" :key="event.id">
-          <strong>{{ event.title }}</strong> — {{ venueLabel(event.venue) }}
+          <strong>{{ event.title }}</strong> — {{ VENUE_LABELS[event.venue] }}
           <span v-if="event.doorsTime || event.showTime">
             (Doors {{ event.doorsTime }}<span v-if="event.showTime"> / Show {{ event.showTime }}</span>)
           </span>

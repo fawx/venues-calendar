@@ -54,4 +54,21 @@ describe('handleCronScrape', () => {
     expect(writeEventsBlob).toHaveBeenCalled();
     expect(sendScrapeFailureEmail).toHaveBeenCalledWith([{ venue: 'pageant', error: 'boom' }]);
   });
+
+  it('treats a total silent failure (zero events, zero per-venue failures) as a failure', async () => {
+    const emptyAdapterA: ScraperAdapter = {
+      venue: 'regency-live',
+      scrape: async () => [],
+    };
+    const emptyAdapterB: ScraperAdapter = {
+      venue: 'pageant',
+      scrape: async () => [],
+    };
+    const result = await handleCronScrape('Bearer right-secret', 'right-secret', [emptyAdapterA, emptyAdapterB]);
+    expect(result.statusCode).toBe(207);
+    expect(writeEventsBlob).toHaveBeenCalledWith(expect.objectContaining({ events: [] }));
+    expect(sendScrapeFailureEmail).toHaveBeenCalledWith([
+      { venue: 'all', error: 'Scrape completed with zero events across all venues — selectors may be stale' },
+    ]);
+  });
 });

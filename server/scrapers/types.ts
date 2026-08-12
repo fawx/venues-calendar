@@ -14,3 +14,8 @@ export interface Event {
   infoUrl?: string;
   imageUrl?: string;
 }
+
+export interface EventsPayload {
+  scrapedAt: string | null;
+  events: Event[];
+}

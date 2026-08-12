@@ -1,10 +1,5 @@
 import { put, list } from '@vercel/blob';
-import type { Event } from '../scrapers/types';
-
-export interface EventsPayload {
-  scrapedAt: string;
-  events: Event[];
-}
+import type { EventsPayload } from '../scrapers/types';
 
 const BLOB_PATHNAME = 'events.json';
 
