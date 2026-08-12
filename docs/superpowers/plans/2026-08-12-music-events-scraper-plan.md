@@ -13,7 +13,7 @@
 - Scrape cadence is weekly, triggered by Vercel Cron hitting `/api/cron/scrape`.
 - Each scrape run **fully replaces** the stored events — no dedup, upsert, or history tracking (per spec's Data refresh strategy).
 - Storage is a single JSON blob in Vercel Blob — no database.
-- Every venue is a self-contained adapter module exporting `scrape(): Promise<Event[]>`; adding a venue later means adding one file and registering it, with no other code changes (per spec's Adapter interface).
+- Every venue is a self-contained adapter module exporting `scrape(): Promise<Event[]>`; adding a venue later means adding one file and registering it — a one-line addition to the orchestrator's adapter list and to the `venue` union in `types.ts` — with no changes to storage, notifications, or the frontend (per spec's Adapter interface; confirmed during Task 2 review that the closed `venue` union is this kind of registration touch, not a violation).
 - The frontend is a single chronological list grouped by date — no filters, search, or sorting controls in v1.
 - Any adapter failure (or a total scrape failure) sends one email via Resend and must not prevent other venues' data from updating.
 - The cron route must reject requests that don't carry the correct `CRON_SECRET`.
