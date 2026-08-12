@@ -1,0 +1,27 @@
+{
+  "name": "music-events-scraper",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "scrape": "tsx scripts/scrape.ts"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.8.0",
+    "cheerio": "^1.2.0",
+    "nuxt": "^4.5.2",
+    "resend": "^6.19.0",
+    "vue": "^3.5.41",
+    "vue-router": "^5.2.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.12",
+    "vitest": "^4.1.10"
+  }
+}
