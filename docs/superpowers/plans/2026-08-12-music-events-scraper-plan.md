@@ -44,10 +44,11 @@ server/
     handleCronScrape.ts      # testable core logic behind the cron route
 scripts/
   scrape.ts                 # manual local trigger: `npm run scrape`
-utils/
-  groupEventsByDate.ts       # pure grouping helper used by the frontend page
-pages/
-  index.vue                  # the whole frontend
+app/
+  utils/
+    groupEventsByDate.ts     # pure grouping helper used by the frontend page
+  pages/
+    index.vue                # the whole frontend
 test/
   fixtures/
     regency-live.html         # already committed
@@ -1175,8 +1176,10 @@ git commit -m "Add cron scrape route, manual scrape script, and Vercel Cron conf
 
 **Files:**
 - Create: `server/api/events.get.ts`
-- Create: `utils/groupEventsByDate.ts`
+- Create: `app/utils/groupEventsByDate.ts`
 - Test: `test/utils/groupEventsByDate.test.ts`
+
+Note: this Nuxt project was scaffolded as Nuxt 4, whose default source directory moves client-side code (`pages/`, `utils/`, `components/`, etc.) under `app/`, while `server/` stays at the project root. `app/utils/groupEventsByDate.ts` is therefore two directory levels below the project root, not one — see the adjusted relative import in Step 3 below.
 
 **Interfaces:**
 - Consumes: `Event` (Task 2), `readEventsBlob` (Task 6).
@@ -1187,7 +1190,7 @@ git commit -m "Add cron scrape route, manual scrape script, and Vercel Cron conf
 ```ts
 // test/utils/groupEventsByDate.test.ts
 import { describe, it, expect } from 'vitest';
-import { groupEventsByDate } from '../../utils/groupEventsByDate';
+import { groupEventsByDate } from '../../app/utils/groupEventsByDate';
 import type { Event } from '../../server/scrapers/types';
 
 function makeEvent(id: string, date: string): Event {
@@ -1219,12 +1222,12 @@ describe('groupEventsByDate', () => {
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `npm run test -- groupEventsByDate`
-Expected: FAIL — `utils/groupEventsByDate.ts` does not exist yet.
+Expected: FAIL — `app/utils/groupEventsByDate.ts` does not exist yet.
 
-- [ ] **Step 3: Write `utils/groupEventsByDate.ts`**
+- [ ] **Step 3: Write `app/utils/groupEventsByDate.ts`**
 
 ```ts
-import type { Event } from '../server/scrapers/types';
+import type { Event } from '../../server/scrapers/types';
 
 export interface EventGroup {
   date: string;
@@ -1263,7 +1266,7 @@ export default defineEventHandler(async () => {
 - [ ] **Step 6: Commit**
 
 ```bash
-git add server/api/events.get.ts utils/groupEventsByDate.ts test/utils/groupEventsByDate.test.ts
+git add server/api/events.get.ts app/utils/groupEventsByDate.ts test/utils/groupEventsByDate.test.ts
 git commit -m "Add events read API and date-grouping helper"
 ```
 
@@ -1272,18 +1275,20 @@ git commit -m "Add events read API and date-grouping helper"
 ### Task 10: Frontend page
 
 **Files:**
-- Modify: `pages/index.vue` (create the `pages/` directory; Nuxt scaffolds an `app.vue` but not a `pages/` dir by default)
+- Create: `app/pages/index.vue` (create the `app/pages/` directory; Nuxt already scaffolded `app/app.vue` but not a `pages/` dir under it)
 
 **Interfaces:**
 - Consumes: `GET /api/events` (Task 9), `groupEventsByDate` (Task 9).
 - Produces: the site's only page.
 
-- [ ] **Step 1: Write `pages/index.vue`**
+Note: as in Task 9, this is Nuxt 4 with its `app/`-based source directory, so `app/pages/index.vue` sits two levels below the project root — the import of the shared `Event` type reflects that depth.
+
+- [ ] **Step 1: Write `app/pages/index.vue`**
 
 ```vue
 <script setup lang="ts">
 import { groupEventsByDate } from '../utils/groupEventsByDate';
-import type { Event } from '../server/scrapers/types';
+import type { Event } from '../../server/scrapers/types';
 
 interface EventsPayload {
   scrapedAt: string | null;
@@ -1346,7 +1351,7 @@ Expected: events from both venues appear, grouped by date, soonest first, each w
 - [ ] **Step 4: Commit**
 
 ```bash
-git add pages/index.vue
+git add app/pages/index.vue
 git commit -m "Add frontend event listing page"
 ```
 
