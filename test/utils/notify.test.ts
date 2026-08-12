@@ -30,4 +30,11 @@ describe('sendScrapeFailureEmail', () => {
     await sendScrapeFailureEmail([{ venue: 'pageant', error: 'timeout' }]);
     expect(sendMock).not.toHaveBeenCalled();
   });
+
+  it('does not throw when Resend itself fails to send', async () => {
+    sendMock.mockRejectedValueOnce(new Error('Resend API down'));
+    await expect(
+      sendScrapeFailureEmail([{ venue: 'pageant', error: 'timeout' }])
+    ).resolves.toBeUndefined();
+  });
 });
