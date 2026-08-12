@@ -398,6 +398,23 @@ export async function scrapeRegencyLive(now: Date = new Date()): Promise<Event[]
   return parseRegencyLiveHtml(await res.text(), now);
 }
 
+// cheerio's .text() concatenates text nodes with no separator, so adjacent
+// sibling elements glue into one word (e.g. a title <div> immediately
+// followed by a doors-time <div> reads as "GUNPLAYDOORS"). This walks the
+// tree and inserts a space around every element's contents so the regexes
+// below see the same word boundaries a browser would render visually.
+function textWithSpacing($: cheerio.CheerioAPI, $el: cheerio.Cheerio<any>): string {
+  let text = '';
+  $el.contents().each((_, node) => {
+    if (node.type === 'text') {
+      text += (node as any).data ?? '';
+    } else if (node.type === 'tag') {
+      text += ` ${textWithSpacing($, $(node))} `;
+    }
+  });
+  return text;
+}
+
 export function parseRegencyLiveHtml(html: string, now: Date = new Date()): Event[] {
   const $ = cheerio.load(html);
   const events: Event[] = [];
@@ -411,7 +428,7 @@ export function parseRegencyLiveHtml(html: string, now: Date = new Date()): Even
     // every publish, so we anchor on the ticket link itself and read its
     // grandparent container's text rather than relying on any class.
     const card = anchor.parent().parent();
-    const rawText = card.text().replace(/\s+/g, ' ').trim();
+    const rawText = textWithSpacing($, card).replace(/\s+/g, ' ').trim();
     const text = rawText.replace(/\s*GET TICKETS\s*$/i, '').trim();
 
     const headerMatch = text.match(HEADER_PATTERN);
