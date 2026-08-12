@@ -943,6 +943,13 @@ describe('sendScrapeFailureEmail', () => {
     await sendScrapeFailureEmail([{ venue: 'pageant', error: 'timeout' }]);
     expect(sendMock).not.toHaveBeenCalled();
   });
+
+  it('does not throw when Resend itself fails to send', async () => {
+    sendMock.mockRejectedValueOnce(new Error('Resend API down'));
+    await expect(
+      sendScrapeFailureEmail([{ venue: 'pageant', error: 'timeout' }])
+    ).resolves.toBeUndefined();
+  });
 });
 ```
 
@@ -969,12 +976,19 @@ export async function sendScrapeFailureEmail(failures: ScrapeFailure[]): Promise
   const resend = new Resend(apiKey);
   const lines = failures.map((f) => `- ${f.venue}: ${f.error}`).join('\n');
 
-  await resend.emails.send({
-    from: 'Music Events Scraper <alerts@resend.dev>',
-    to: recipient,
-    subject: `Music events scrape failed for ${failures.length} venue(s)`,
-    text: `The following venues failed to scrape:\n\n${lines}`,
-  });
+  // The blob write already succeeded by the time this runs (see Task 8's
+  // handleCronScrape), so a Resend outage should only cost the alert
+  // itself, not surface as an unhandled rejection to the caller.
+  try {
+    await resend.emails.send({
+      from: 'Music Events Scraper <alerts@resend.dev>',
+      to: recipient,
+      subject: `Music events scrape failed for ${failures.length} venue(s)`,
+      text: `The following venues failed to scrape:\n\n${lines}`,
+    });
+  } catch (err) {
+    console.error('Failed to send scrape failure email', err, failures);
+  }
 }
 ```
 
